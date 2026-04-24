@@ -1,5 +1,7 @@
 # SDN QoS Priority Controller with Mininet and POX
 
+Repo link : https://github.com/proindra/SDN-Mininet-Simple-QoS-Priority-Controller
+
 This repository contains a Software-Defined Networking (SDN) project that implements a Quality of Service (QoS) controller. It demonstrates how to prioritize real-time, high-priority network traffic (like ICMP pings or UDP streams) over heavy, low-priority bulk data transfers (like TCP file transfers) using Open vSwitch and the POX controller.
 
 ## 📌 Project Overview
@@ -91,6 +93,7 @@ mininet> h1 iperf -c 10.0.0.2 -t 60 &
 ```text
 mininet> h1 ping -c 15 10.0.0.2
 ```
+![Terminal Screenshot]](Screenshots/S1.jpeg)
 
 ### Expected Results
 Despite the 10 Mbps link being completely saturated by the `iperf` TCP transfer, the ICMP pings will succeed with an exceptionally low latency (e.g., ~0.075 ms). 
