@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDN QoS Priority Controller – Project Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a1a;
+    --ink-light: #444;
+    --rule: #bbb;
+    --accent: #1a3a5c;
+    --bg: #ffffff;
+    --mono: 'Roboto Mono', monospace;
+    --serif: 'Roboto', sans-serif;
+    --sans: 'Roboto', sans-serif;
+  }
+
+  @page { margin: 2.2cm 2.5cm; }
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    font-size: 11.5pt;
+    line-height: 1.65;
+    color: var(--ink);
+    background: var(--bg);
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 48px 56px 64px;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    border-top: 3px solid var(--accent);
+    border-bottom: 1px solid var(--rule);
+    padding: 28px 0 20px;
+    margin-bottom: 32px;
+    text-align: center;
+  }
+
+  header .label {
+    font-family: var(--sans);
+    font-size: 8.5pt;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  header h1 {
+    font-family: var(--serif);
+    font-size: 22pt;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+
+  .meta-grid {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    text-align: center;
+  }
+
+  .meta-item .key {
+    font-family: var(--sans);
+    font-size: 7.5pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .meta-item .val {
+    font-family: var(--sans);
+    font-size: 10pt;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .repo-link {
+    margin-top: 14px;
+    font-family: var(--mono);
+    font-size: 8pt;
+    color: var(--accent);
+  }
+
+  .repo-link a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* ─── SECTION HEADINGS ─── */
+  h2 {
+    font-family: var(--sans);
+    font-size: 9pt;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 5px;
+    margin: 36px 0 14px;
+  }
+
+  h3 {
+    font-family: var(--serif);
+    font-size: 12pt;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 20px 0 8px;
+  }
+
+  /* ─── BODY TEXT ─── */
+  p {
+    margin-bottom: 10px;
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  ul, ol {
+    padding-left: 22px;
+    margin-bottom: 10px;
+  }
+
+  li {
+    margin-bottom: 5px;
+  }
+
+  strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* ─── CODE BLOCKS ─── */
+  pre {
+    font-family: var(--mono);
+    font-size: 8.2pt;
+    background: #f4f6f8;
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    margin: 12px 0 16px;
+    overflow-x: auto;
+    line-height: 1.55;
+    color: #1e2d3d;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 8.8pt;
+    background: #f0f2f4;
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+
+  /* ─── FILE TREE ─── */
+  .file-tree {
+    font-family: var(--mono);
+    font-size: 8.2pt;
+    background: #f4f6f8;
+    border-left: 3px solid var(--rule);
+    padding: 12px 16px;
+    margin: 10px 0 16px;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  /* ─── FEATURE CARDS ─── */
+  .feature-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin: 12px 0 20px;
+  }
+
+  .feature-card {
+    border: 1px solid var(--rule);
+    border-top: 2px solid var(--accent);
+    padding: 12px 14px;
+  }
+
+  .feature-card .fc-title {
+    font-family: var(--sans);
+    font-size: 8.5pt;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 5px;
+  }
+
+  .feature-card p {
+    font-size: 10pt;
+    margin-bottom: 0;
+    text-align: left;
+  }
+
+  /* ─── TECH TABLE ─── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--sans);
+    font-size: 10pt;
+    margin: 10px 0 18px;
+  }
+
+  th {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    font-size: 8.5pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    text-align: left;
+  }
+
+  td {
+    padding: 7px 12px;
+    border-bottom: 1px solid #e4e4e4;
+    vertical-align: top;
+  }
+
+  tr:nth-child(even) td { background: #f8f9fa; }
+
+  /* ─── SCREENSHOT PLACEHOLDER ─── */
+  .screenshot-box {
+    border: 1.5px dashed var(--rule);
+    background: #f8f9fa;
+    height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 14px 0 6px;
+    color: var(--ink-light);
+  }
+
+  .screenshot-box .ph-label {
+    font-family: var(--sans);
+    font-size: 9pt;
+    margin-top: 8px;
+  }
+
+  .screenshot-box .ph-sub {
+    font-family: var(--mono);
+    font-size: 7.5pt;
+    color: #888;
+    margin-top: 4px;
+  }
+
+  figcaption {
+    font-family: var(--sans);
+    font-size: 8.5pt;
+    color: var(--ink-light);
+    text-align: center;
+    margin-top: 6px;
+    margin-bottom: 18px;
+    font-style: italic;
+  }
+
+  /* ─── RESULT HIGHLIGHT ─── */
+  .result-box {
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    background: #f4f7fb;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-family: var(--sans);
+    font-size: 10.5pt;
+  }
+
+  .result-box .rb-head {
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 4px;
+    font-size: 9pt;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--rule);
+    margin-top: 52px;
+    padding-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--sans);
+    font-size: 8pt;
+    color: #888;
+  }
+
+  @media print {
+    body { padding: 0; }
+    pre { white-space: pre-wrap; word-break: break-all; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header>
+  <h1>SDN QoS Priority Controller<br>with Mininet and POX</h1>
+  <div class="meta-grid">
+    <div class="meta-item">
+      <span class="key">Author</span>
+      <span class="val">Prajwalindra K H</span>
+    </div>
+    <div class="meta-item">
+      <span class="key">SRN</span>
+      <span class="val">PES2UG24AM117</span>
+    </div>
+    <div class="meta-item">
+      <span class="key">Program</span>
+      <span class="val">B.Tech CSE (AI &amp; ML)</span>
+    </div>
+  </div>
+  <div class="repo-link">🔗 <a href="https://github.com/proindra/SDN-Mininet-Simple-QoS-Priority-Controller" target="_blank">github.com/proindra/SDN-Mininet-Simple-QoS-Priority-Controller</a></div>
+</header>
+
+<!-- ══════════════ 1. OVERVIEW ══════════════ -->
+<h2>1. Project Overview</h2>
+
+<p>This project implements a Quality of Service (QoS) controller in a Software-Defined Networking (SDN) environment. It demonstrates how to prioritize real-time, high-priority network traffic — such as ICMP pings or UDP streams — over heavy, low-priority bulk data transfers such as TCP file transfers, using Open vSwitch and the POX controller framework.</p>
+
+<p>In a standard network without QoS, a large file transfer can consume all available bandwidth on a switch link, causing severe latency spikes or dropped packets for other critical traffic. This project addresses the problem using a two-plane SDN architecture:</p>
+
+<ul>
+  <li><strong>Data Plane:</strong> Configures hardware-level Linux Hierarchical Token Bucket (HTB) queues on an Open vSwitch (OVS) instance.</li>
+  <li><strong>Control Plane:</strong> Uses a custom POX controller to intercept packets, identify traffic type, and dynamically install OpenFlow rules to route traffic into the appropriate priority queue.</li>
+</ul>
+
+<div class="feature-list">
+  <div class="feature-card">
+    <div class="fc-title">Traffic Identification</div>
+    <p>Distinguishes between ICMP/UDP (high priority) and TCP (low priority) flows.</p>
+  </div>
+  <div class="feature-card">
+    <div class="fc-title">Hardware Queueing</div>
+    <p>Maps traffic to physical OVS queues — Queue 1 for VIP traffic, Queue 2 throttled at 2 Mbps.</p>
+  </div>
+  <div class="feature-card">
+    <div class="fc-title">Automated Topology</div>
+    <p>Custom Python Mininet script automates network creation and OVS queue configuration.</p>
+  </div>
+</div>
+
+<!-- ══════════════ 2. TECHNOLOGIES ══════════════ -->
+<h2>2. Technologies Used</h2>
+
+<table>
+  <thead>
+    <tr><th>Component</th><th>Technology</th><th>Role</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Network Emulator</td><td>Mininet</td><td>Simulates the virtual network topology</td></tr>
+    <tr><td>SDN Controller</td><td>POX</td><td>Control plane — classifies traffic and installs OpenFlow rules</td></tr>
+    <tr><td>Virtual Switch</td><td>Open vSwitch (OVS)</td><td>Data plane — enforces queue-based forwarding</td></tr>
+    <tr><td>Queueing Discipline</td><td>Linux HTB (tc)</td><td>Hardware-level bandwidth shaping</td></tr>
+    <tr><td>Language</td><td>Python 3</td><td>Topology script and controller logic</td></tr>
+    <tr><td>Testing Tools</td><td>iperf, ping</td><td>Bandwidth saturation and latency measurement</td></tr>
+  </tbody>
+</table>
+
+<!-- ══════════════ 3. REPOSITORY STRUCTURE ══════════════ -->
+<h2>3. Repository Structure</h2>
+
+<div class="file-tree">
+SDN-Mininet-Simple-QoS-Priority-Controller/<br>
+├── qos_topo.py &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; # Mininet topology and OVS hardware queue setup<br>
+├── pox/<br>
+│ &nbsp;&nbsp;└── ext/<br>
+│ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── qos_controller.py &nbsp; # POX SDN routing and classification logic<br>
+└── README.md &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; # Project documentation
+</div>
+
+<p><em>Note: The full POX controller source must be downloaded separately. Place <code>qos_controller.py</code> into the <code>pox/ext/</code> directory before running.</em></p>
+
+<!-- ══════════════ 4. SETUP ══════════════ -->
+<h2>4. Installation and Setup</h2>
+
+<h3>4.1 Prerequisites</h3>
+<p>Ensure Mininet and Open vSwitch are installed on your Linux environment (Ubuntu recommended):</p>
+<pre>sudo apt update
+sudo apt install mininet openvswitch-switch -y</pre>
+
+<h3>4.2 Install POX Controller</h3>
+<p>Clone the official POX repository into your workspace:</p>
+<pre>git clone https://github.com/noxrepo/pox.git</pre>
+
+<h3>4.3 File Placement</h3>
+<ul>
+  <li>Move <code>qos_controller.py</code> → <code>pox/ext/qos_controller.py</code></li>
+  <li>Keep <code>qos_topo.py</code> in your main working directory.</li>
+</ul>
+
+<!-- ══════════════ 5. RUNNING ══════════════ -->
+<h2>5. Running the Simulation</h2>
+
+<p>Two separate terminal windows are required.</p>
+
+<h3>Terminal 1 — Start the POX Controller</h3>
+<pre>cd pox
+./pox.py log.level --DEBUG qos_controller</pre>
+
+<h3>Terminal 2 — Start the Mininet Topology</h3>
+<pre>sudo python3 qos_topo.py</pre>
+
+<!-- ══════════════ 6. TESTING ══════════════ -->
+<h2>6. Testing and Evaluation</h2>
+
+<p>Once the <code>mininet&gt;</code> CLI prompt appears, execute the following sequence to validate QoS behavior.</p>
+
+<h3>Step 1 — Start a background TCP server on Host 2</h3>
+<pre>mininet> h2 iperf -s &</pre>
+
+<h3>Step 2 — Saturate the link with a heavy TCP transfer from Host 1</h3>
+<pre>mininet> h1 iperf -c 10.0.0.2 -t 60 &</pre>
+
+<h3>Step 3 — Measure latency impact with high-priority ICMP pings</h3>
+<pre>mininet> h1 ping -c 15 10.0.0.2</pre>
+
+<figure>
+  <img src="Screenshots/S1.jpeg" alt="Terminal output showing ping latency" style="width: 100%; border: 1px solid var(--rule);">
+  <figcaption>Figure 1 — Terminal output showing ping latency (~0.075 ms) during a saturated 10 Mbps TCP transfer.</figcaption>
+</figure>
+
+<h3>Expected Results</h3>
+
+<div class="result-box">
+  <div class="rb-head">Key Observation</div>
+  Despite the 10 Mbps link being completely saturated by the <code>iperf</code> TCP transfer, ICMP pings succeed with exceptionally low latency (~0.075 ms). This confirms that the POX controller successfully intercepted high-priority packets and routed them into <strong>Queue 1</strong>, bypassing congestion in the lower-priority queues entirely.
+</div>
+
+<p><em>Note: Initial packet loss of 1–2 packets is expected behavior as the controller resolves ARP and installs the initial OpenFlow rules.</em></p>
+
+
+</body>
+</html>
