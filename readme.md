@@ -22,6 +22,18 @@ This project solves that by utilizing an SDN approach:
 * **Languages:** Python 3
 * **Testing Tools:** `iperf`, `ping`
 
+## 📁 Repository Structure
+
+```text
+SDN-Mininet-Simple-QoS-Priority-Controller/
+├── qos_topo.py               # Mininet topology and OVS hardware queue setup script
+├── pox/                      
+│   └── ext/                  
+│       └── qos_controller.py # The custom POX SDN routing and classification logic
+└── README.md                 # Project documentation
+```
+*(Note: The full POX controller source code must be downloaded separately. Place `qos_controller.py` into the `pox/ext/` directory before running).*
+
 ## 🚀 Installation and Setup
 
 ### 1. Prerequisites
